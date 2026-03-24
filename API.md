@@ -2,25 +2,17 @@
 
 ## Current State
 
-No frontend API client exists yet.
+The frontend currently consumes these implemented auth endpoints:
 
-## Required Backend Surface
+- `GET /auth/google`
+- `GET /auth/me`
+- callback redirect from `GET /auth/google/callback`
 
-The frontend is expected to consume these backend areas:
+## Current Frontend Contract
 
-- `POST /auth/google`
-- workout plan CRUD endpoints
-- exercise CRUD endpoints
-- availability slot create, update, delete, and list endpoints
-- booking create and list endpoints
+- `GET /auth/google?redirectUri=<frontend-origin>`
+- `GET /auth/me` with `Authorization: Bearer <jwt>`
+- backend callback returns a JWT in the URL hash fragment
+- Docker-local frontend is built against `http://localhost:3000`
 
-## Frontend Contract Rules
-
-- All requests and responses must be strictly typed.
-- All server interactions must go through React Query.
-- Protected endpoints must require a valid JWT.
-- Role-based visibility must reflect backend authorization rules.
-
-## Constraint
-
-This file documents the expected contract surface only. It must be updated to match the real backend API once implementation begins.
+Workout, availability, and booking contracts are not implemented yet.

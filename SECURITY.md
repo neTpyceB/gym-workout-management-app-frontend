@@ -2,28 +2,17 @@
 
 ## Current State
 
-No frontend security controls are implemented yet because no application code exists.
+Implemented now:
 
-## Required Security Model
+- no access to the app shell before auth completion
+- JWT bootstrap from backend callback hash
+- failed auth validation returns the user to the login screen
+- no token persistence has been added yet
+- frontend build contains no Google secret material
 
-- Google Sign-In only
-- Short-lived JWT usage only
-- No refresh-token fallback logic
-- Role-aware route and screen access
-- No access to protected data without valid authentication
-- No insecure default storage decisions
-- Strict client-side input validation for forms before request submission
+## Verified Now
 
-## Verification Requirements
-
-Once implementation starts, validate:
-
-- authenticated entry flow
-- unauthorized access rejection
-- role-based visibility
-- secure token handling choices
-- form validation for workout, availability, and booking inputs
-
-## Constraint
-
-Security documentation must track the real implementation state and not describe controls that are not yet present.
+- login screen is the first visible screen in browser startup
+- callback token validation gates entry into the protected shell
+- invalid callback validation keeps the app outside the protected shell
+- local Docker delivery exposes only static frontend assets on port `8081`

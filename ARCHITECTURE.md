@@ -2,42 +2,41 @@
 
 ## Current State
 
-No application code exists yet in this repository.
+The repository contains a running Expo-based React Native application with web support.
 
-## Planned Frontend Structure
+Implemented now:
 
-The frontend will be implemented as a minimal React Native TypeScript application with these feature boundaries:
+- login-first app entry
+- screenshot-matched Google auth sign-up screen
+- Google auth redirect initiation
+- JWT callback token bootstrap
+- protected post-login shell placeholder
+- static web container served by Nginx
 
-- `auth`: Google sign-in entry flow
-- `workouts`: list, create, edit, delete workout plans
-- `availability`: manage trainer time slots
-- `bookings`: list slots and create bookings
-- `navigation`: role-aware screen structure
-- `shared`: typed API client, query setup, theme primitives, form utilities
+## Current Frontend Structure
+
+- `auth`: Google sign-in entry flow, callback token bootstrap, auth store
+- `home`: protected placeholder shell after successful login
+- `navigation`: auth gate through React Navigation
+- `shared`: strict env loading
+- `Dockerfile` + `nginx.conf`: web image build and browser delivery
 
 ## State Rules
 
-- Server state must use React Query.
-- Client-only UI state must use Zustand only where React state is insufficient.
-- No duplicated UI logic.
-- No fallback behavior for invalid or partial states.
+- server state uses React Query
+- client-only auth state uses Zustand
+- UI logic stays minimal and non-duplicated
 
-## Screen Set
+## Runtime Flow
 
-Only these screens are allowed:
+1. App opens on the Google login screen.
+2. Pressing the button redirects the browser to backend `GET /auth/google`.
+3. Backend completes Google OAuth and redirects back with a JWT in the hash fragment.
+4. Frontend validates the JWT through backend `GET /auth/me`.
+5. Successful validation opens the protected app shell.
 
-- Sign Up (Google)
-- Workout List
-- Add/Edit Workout
-- Availability
-- Booking
+## Local Container Runtime
 
-## Integration Rules
-
-- Authentication must rely on Google OAuth and backend-issued JWT.
-- Role-based visibility must be enforced from backend identity and authorization data.
-- All API access must use strictly typed request and response models.
-
-## Validation Requirement
-
-This architecture is planned only. It becomes authoritative for implementation once screenshots are provided and code work starts.
+- Compose serves the web build on `http://localhost:8081`
+- The exported frontend targets backend API base URL `http://localhost:3000`
+- Browser traffic never talks to internal Docker hostnames
