@@ -2,33 +2,27 @@
 
 ## Status
 
-This repository currently contains project documentation and repository hygiene files only.
+This repository now contains the first implemented app flow: mandatory Google login as the web entry screen.
+
+Implemented now:
+
+- Expo-based React Native app with web support
+- auth-first app entry
+- screenshot-matched Google sign-up screen
+- protected post-login placeholder screen
+- React Query auth session bootstrap from backend JWT
+- Zustand auth store
+- Docker image for static web delivery through Nginx
+- unit, e2e, smoke, lint, and web build validation for screen 1
 
 Not implemented yet:
 
-- React Native application scaffold
-- Screens
-- State management
-- API integration
-- Tests
-- Docker assets
+- workout, availability, and booking screens
 - CI/CD
 
 ## Fixed Scope
 
-Frontend scope is limited to the screens and flows defined by the provided screenshots and project instructions.
-
-Allowed functional areas:
-
-- Google Sign-In
-- Workout list
-- Add/edit workout plans with multi-day structure
-- Exercise editing with sets and reps or duration
-- Availability management
-- Booking flow
-- Role-based visibility for `Trainer (PT)` and `Owner`
-
-No extra features are allowed beyond the screenshots.
+Frontend scope remains limited to the screens and flows defined by the provided screenshots and project instructions.
 
 ## Fixed Stack
 
@@ -38,17 +32,38 @@ No extra features are allowed beyond the screenshots.
 - Zustand
 - React Query
 
-## Delivery Rules
+## Current Commands
 
-- Create a plan before implementation.
-- Keep [`ROADMAP.md`](./ROADMAP.md) updated with completed, current, and next steps.
-- Keep all mandatory docs aligned with the real repository state.
-- Use minimal, production-ready code only.
-- Run full validation after every change once code exists.
+- `npm run lint`
+- `npm run test`
+- `npm run test:e2e`
+- `npm run test:smoke`
+- `npm run build:web`
+- `npm run web`
+
+## Docker
+
+Local browser startup now uses the shared compose stack at `/Users/vadimsduboiss/Codebase/docker-compose.yml`.
+
+- frontend URL: `http://localhost:8081`
+- backend URL: `http://localhost:3000`
+- postgres port: `localhost:55432`
+
+Run from `/Users/vadimsduboiss/Codebase`:
+
+- `docker compose up --build`
+
+## Environment
+
+Frontend Docker startup does not require a frontend `.env` file because the compose build pins the local API URL to `http://localhost:3000`.
+
+If you run the frontend outside Docker, create `/Users/vadimsduboiss/Codebase/gym-workout-management-app-frontend/.env` from `.env.example` and set:
+
+- `EXPO_PUBLIC_API_BASE_URL=http://localhost:3000`
 
 ## Source Of Truth
 
-- Screenshots provided by the user
+- screenshots provided by the user
 - [`AGENTS.md`](./AGENTS.md)
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 - [`API.md`](./API.md)

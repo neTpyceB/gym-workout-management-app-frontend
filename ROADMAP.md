@@ -2,22 +2,27 @@
 
 ## Completed
 
-- Repository inspected
-- Mandatory documentation created
-- Frontend `.gitignore` created
+- repository inspected
+- mandatory documentation created
+- frontend `.gitignore` created
+- screen 1 implementation plan defined
+- Expo React Native web app scaffolded
+- login-first navigation implemented
+- screenshot-matched Google auth screen implemented
+- auth store and session bootstrap implemented
+- screen 1 unit, e2e, smoke, lint, and web build validation completed
+- frontend Docker image added
+- shared local Docker compose runtime added
 
 ## Current Step
 
-- Waiting for screenshots and implementation kickoff
+- waiting for Google OAuth env configuration and the next screenshot instructions
 
 ## Next Steps
 
-- Confirm final UI scope from screenshots
-- Scaffold React Native + TypeScript frontend
-- Implement navigation, auth, and typed API layer
-- Implement workout, availability, and booking screens
-- Add unit, integration, e2e, and smoke coverage
-- Add Docker and CI/CD support required by the project
+- implement the next screenshot-defined screen only
+- keep auth gate as the mandatory app entry
+- extend end-to-end coverage as new flows are added
 
 ## Master Sequence
 
