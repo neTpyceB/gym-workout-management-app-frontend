@@ -2,18 +2,19 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  workers: 1,
   use: {
-    baseURL: 'http://127.0.0.1:8081',
+    baseURL: 'http://localhost:8084',
     headless: true,
   },
   webServer: {
-    command: 'npx expo start --web',
+    command: 'npx expo start --web --port 8084',
     env: {
       CI: '1',
-      EXPO_PUBLIC_API_BASE_URL: 'http://127.0.0.1:3000',
+      EXPO_PUBLIC_API_BASE_URL: 'http://localhost:3000',
     },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
-    url: 'http://127.0.0.1:8081',
+    url: 'http://localhost:8084',
   },
 });

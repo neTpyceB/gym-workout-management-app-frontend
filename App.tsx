@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Linking } from 'react-native';
@@ -37,6 +37,7 @@ export const appQueryClient = new QueryClient({
 function AppShell() {
   const {
     clearSession,
+    hydrateSession,
     pendingToken,
     setPendingToken,
     setSession,
@@ -44,6 +45,10 @@ function AppShell() {
     user,
   } = useAuthStore((state) => state);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    hydrateSession();
+  }, [hydrateSession]);
 
   useEffect(() => {
     const tokenFromHash = extractTokenFromLocation(globalThis.location);
@@ -55,21 +60,22 @@ function AppShell() {
     window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
   }, [setPendingToken]);
 
+  const sessionToken = pendingToken ?? token;
   const sessionQuery = useQuery({
-    queryKey: ['auth', 'me', pendingToken],
-    enabled: Boolean(pendingToken) && !user,
-    queryFn: () => fetchCurrentUser(pendingToken!),
+    queryKey: ['auth', 'me', sessionToken],
+    enabled: Boolean(sessionToken),
+    queryFn: () => fetchCurrentUser(sessionToken!),
   });
 
   useEffect(() => {
-    if (sessionQuery.status === 'success' && pendingToken) {
+    if (sessionQuery.status === 'success' && sessionToken) {
       setSession({
-        token: pendingToken,
+        token: sessionToken,
         user: sessionQuery.data,
       });
       setErrorMessage(null);
     }
-  }, [pendingToken, sessionQuery.data, sessionQuery.status, setSession]);
+  }, [sessionQuery.data, sessionQuery.status, sessionToken, setSession]);
 
   useEffect(() => {
     if (sessionQuery.status !== 'error') {
@@ -77,10 +83,12 @@ function AppShell() {
     }
 
     clearSession();
-    setErrorMessage('Google sign-in could not be completed.');
-  }, [clearSession, sessionQuery.status]);
+    setErrorMessage(
+      pendingToken ? 'Google sign-in could not be completed.' : null,
+    );
+  }, [clearSession, pendingToken, sessionQuery.status]);
 
-  const isSubmitting = sessionQuery.isFetching;
+  const isSubmitting = sessionQuery.isFetching && Boolean(pendingToken);
 
   const handleGooglePress = async () => {
     setErrorMessage(null);
@@ -88,23 +96,19 @@ function AppShell() {
     const redirectUri = getWebRedirectUri(globalThis.location);
     await Linking.openURL(buildGoogleAuthUrl(env.apiBaseUrl, redirectUri));
   };
-
-  const handleSignOut = () => {
-    clearSession();
-    setErrorMessage(null);
-  };
-
-  const initialRouteName = useMemo(() => (token && user ? 'Home' : 'Login'), [token, user]);
+  const isAuthenticated =
+    Boolean(token && user) && sessionQuery.status !== 'pending';
 
   return (
     <>
       <StatusBar style="dark" />
       <NavigationContainer>
-        <Stack.Navigator initialRouteName={initialRouteName} screenOptions={{ headerShown: false }}>
-          {token && user ? (
-            <Stack.Screen name="Home">
-              {() => <HomeScreen onSignOut={handleSignOut} user={user} />}
-            </Stack.Screen>
+        <Stack.Navigator
+          key={isAuthenticated ? 'authenticated' : 'guest'}
+          screenOptions={{ headerShown: false }}
+        >
+          {isAuthenticated ? (
+            <Stack.Screen name="Home">{() => <HomeScreen />}</Stack.Screen>
           ) : (
             <Stack.Screen name="Login">
               {() => (

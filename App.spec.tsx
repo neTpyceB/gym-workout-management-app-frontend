@@ -3,8 +3,14 @@ import { Linking } from 'react-native';
 
 import App, { appQueryClient } from './App';
 import { useAuthStore } from './src/features/auth/auth-store';
+import { fetchWorkouts } from './src/features/workouts/workouts-api';
+
+jest.mock('./src/features/workouts/workouts-api', () => ({
+  fetchWorkouts: jest.fn(),
+}));
 
 const mockedOpenUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+const mockedFetchWorkouts = fetchWorkouts as jest.MockedFunction<typeof fetchWorkouts>;
 
 function setBrowserLocation(hash = '') {
   Object.defineProperty(window, 'location', {
@@ -27,9 +33,12 @@ function setBrowserLocation(hash = '') {
 describe('App', () => {
   beforeEach(() => {
     process.env.EXPO_PUBLIC_API_BASE_URL = 'http://localhost:3000';
+    window.localStorage.clear();
     useAuthStore.getState().clearSession();
     appQueryClient.clear();
     mockedOpenUrl.mockClear();
+    mockedFetchWorkouts.mockReset();
+    mockedFetchWorkouts.mockResolvedValue([]);
     global.fetch = jest.fn();
     setBrowserLocation();
   });
@@ -75,7 +84,7 @@ describe('App', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText((content) => content.includes('Authenticated'))).toBeTruthy();
+      expect(screen.getByText('Workout')).toBeTruthy();
     });
 
     expect(replaceState).toHaveBeenCalledWith({}, expect.any(String), '/');
@@ -103,7 +112,7 @@ describe('App', () => {
     });
   });
 
-  it('clears the session after signing out', async () => {
+  it('keeps the workout-management shell visible after auth hydration', async () => {
     setBrowserLocation('#token=token-123');
 
     (global.fetch as jest.Mock).mockResolvedValue({
@@ -121,13 +130,79 @@ describe('App', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByText((content) => content.includes('Authenticated'))).toBeTruthy();
+      expect(screen.getByText('Custom Workout Plans')).toBeTruthy();
+    });
+  });
+
+  it('hydrates an existing stored session on app load', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      json: async () => ({
+        user: {
+          email: 'trainer@adlerclub.tech',
+          id: 'user-1',
+          name: 'Trainer',
+          role: 'Trainer',
+        },
+      }),
+      ok: true,
     });
 
-    fireEvent.click(screen.getByTestId('sign-out-button'));
+    window.localStorage.setItem(
+      'gym-workout-management-auth-session',
+      JSON.stringify({
+        token: 'persisted-token',
+        user: {
+          email: 'trainer@adlerclub.tech',
+          id: 'user-1',
+          name: 'Trainer',
+          role: 'Trainer',
+        },
+      }),
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Custom Workout Plans')).toBeTruthy();
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith('http://localhost:3000/auth/me', {
+      headers: {
+        Authorization: 'Bearer persisted-token',
+      },
+      method: 'GET',
+    });
+  });
+
+  it('clears an invalid stored session and returns to login', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+    });
+
+    window.localStorage.setItem(
+      'gym-workout-management-auth-session',
+      JSON.stringify({
+        token: 'persisted-token',
+        user: {
+          email: 'trainer@adlerclub.tech',
+          id: 'user-1',
+          name: 'Trainer',
+          role: 'Trainer',
+        },
+      }),
+    );
+
+    render(<App />);
 
     await waitFor(() => {
       expect(screen.getByText('Sign Up')).toBeTruthy();
     });
+
+    await waitFor(() => {
+      expect(window.localStorage.getItem('gym-workout-management-auth-session')).toBeNull();
+    });
+    expect(
+      screen.queryByText((content) => content.includes('Google sign-in could not be completed.')),
+    ).toBeNull();
   });
 });

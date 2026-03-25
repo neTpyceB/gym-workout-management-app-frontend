@@ -2,22 +2,31 @@
 
 ## Status
 
-This repository now contains the first implemented app flow: mandatory Google login as the web entry screen.
+This repository now contains the implemented auth flow and the first working post-login workout flow.
 
 Implemented now:
 
 - Expo-based React Native app with web support
 - auth-first app entry
 - screenshot-matched Google sign-up screen
-- protected post-login placeholder screen
+- screenshot-matched post-login workout-management shell
+- workout list screen loading saved trainer workouts from backend
+- mobile-safe hamburger side menu with the same navigation links as the top tabs
+- auth session persistence after reload until explicit logout
+- logout action in the side menu
+- separate empty placeholder views for `Client`, `Availability`, and `Book Slots`
+- working `Add Workout` page
+- workout create form with workout name, days, exercises, sets, reps, and common description
+- workout creation persisted to backend per logged-in trainer
 - React Query auth session bootstrap from backend JWT
 - Zustand auth store
 - Docker image for static web delivery through Nginx
-- unit, e2e, smoke, lint, and web build validation for screen 1
+- unit, e2e, smoke, lint, and web build validation for the current implemented shell
 
 Not implemented yet:
 
-- workout, availability, and booking screens
+- real availability screen
+- real booking screen
 - CI/CD
 
 ## Fixed Scope
